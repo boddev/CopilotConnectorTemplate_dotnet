@@ -27,7 +27,6 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 
 var logger = app.Services.GetRequiredService<LoggingService>();
-EdgarService.InitializeLogger(logger);
 
 app.MapPost("/grantPermissions", async (HttpContext context) =>
 {
@@ -72,7 +71,7 @@ app.MapPost("/loadcontent", async (HttpContext context, BackgroundTaskQueue task
     // Queue the long-running task
     await taskQueue.QueueBackgroundWorkItemAsync(async token =>
     {
-        await ContentService.LoadContent();
+        await IngestionWorkflow.LoadContent();
     });
 
     // Return a response immediately

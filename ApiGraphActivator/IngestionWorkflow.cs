@@ -3,8 +3,8 @@ using ApiGraphActivator.Services;
 using Markdig;
 using Microsoft.Graph.Models.ExternalConnectors;
 
-// Define a static class named ContentService
-static class ContentService
+// Define a static class named IngestionWorkflow
+static class IngestionWorkflow
 {
   // Define a static list to hold ExternalItem objects
   static List<Object> content;
@@ -16,15 +16,27 @@ static class ContentService
   async static Task Extract()
   {
     // Populate the content list with data from the External Service
-    //content = await EdgarService.HydrateLookupData();
   }
 
   // Define a static method named Transform that takes an EdgarExternalItem as a parameter
   static void Transform(Object item)
   {
     // Create a new ExternalItem object and populate its properties
-    ExternalItem exItem = new ExternalItem
-    {};
+    ExternalItem exItem = new ExternalItem()
+    {
+      // This is an example layout of how you can transform the tiem
+      // The fields being set have to match 1:1 with the schema defined in SchemaProvider.cs
+      // Id = item.Id,
+      // AdditionalData = new Dictionary<string, object>
+      // {
+      //   { "Url", item.Url },
+      //   { "IconUrl", item.IconUrl },
+      //   { "Title", item.Title },
+      //   { "Company", item.Company },
+      //   { "Form", item.Form },
+      //   { "DateFiled", item.DateFiled }
+      // }
+    };
       
   }
 

@@ -25,7 +25,7 @@ static class ConnectionService
     await GraphService.Client.External
       .Connections[ConnectionConfiguration.ExternalConnection.Id]
       .Schema
-      .PatchAsync(ConnectionConfiguration.Schema);
+      .PatchAsync(SchemaExample.GetSchema());
 
     // Output a message to the console indicating the completion of the schema creation process
     Console.WriteLine("DONE");
