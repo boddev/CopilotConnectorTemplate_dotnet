@@ -26,16 +26,16 @@ static class IngestionWorkflow
     {
       // This is an example layout of how you can transform the tiem
       // The fields being set have to match 1:1 with the schema defined in SchemaProvider.cs
-      // Id = item.Id,
-      // AdditionalData = new Dictionary<string, object>
-      // {
-      //   { "Url", item.Url },
-      //   { "IconUrl", item.IconUrl },
-      //   { "Title", item.Title },
-      //   { "Company", item.Company },
-      //   { "Form", item.Form },
-      //   { "DateFiled", item.DateFiled }
-      // }
+      Id = item.Id, //field should be unique for each item and easy to regenerate
+      AdditionalData = new Dictionary<string, object>
+      {
+        { "Url", item.Url },
+        { "IconUrl", item.IconUrl },
+        { "Title", item.Title },
+        { "Company", item.Company },
+        { "Form", item.Form },
+        { "DateFiled", item.DateFiled }
+      }
     };
       
   }

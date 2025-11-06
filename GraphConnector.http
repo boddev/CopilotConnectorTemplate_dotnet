@@ -1,0 +1,190 @@
+### Microsoft Graph Connector API Examples
+### This file demonstrates the complete workflow for creating a Graph Connector:
+### 1. Create an External Connection
+### 2. Register a Schema
+### 3. Create External Items
+
+@tenantId = YOUR_TENANT_ID
+@clientId = YOUR_CLIENT_ID
+@clientSecret = YOUR_CLIENT_SECRET
+@connectionId = myCustomConnector
+@itemId = item001
+
+### Step 0: Get Access Token
+# @name getToken
+POST https://login.microsoftonline.com/{{tenantId}}/oauth2/v2.0/token
+Content-Type: application/x-www-form-urlencoded
+
+client_id={{clientId}}
+&client_secret={{clientSecret}}
+&scope=https://graph.microsoft.com/.default
+&grant_type=client_credentials
+
+###
+
+@accessToken = {{getToken.response.body.access_token}}
+
+### Step 1: Create External Connection
+# @name createConnection
+POST https://graph.microsoft.com/v1.0/external/connections
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "id": "{{connectionId}}",
+  "name": "My Custom Connector",
+  "description": "A sample connector for demonstrating Graph Connector API",
+}
+
+
+### Step 2: Get Connection (Verify Creation)
+# @name getConnection
+GET https://graph.microsoft.com/v1.0/external/connections/{{connectionId}}
+Authorization: Bearer {{accessToken}}
+
+### Step 3: Register Schema
+# @name registerSchema
+POST https://graph.microsoft.com/v1.0/external/connections/{{connectionId}}/schema
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "baseType": "microsoft.graph.externalItem",
+  "properties": [
+    {
+      "name": "title",
+      "type": "string",
+      "isQueryable": true,
+      "isSearchable": true,
+      "isRetrievable": true,
+      "labels": [
+        "title"
+      ]
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "isQueryable": true,
+      "isSearchable": true,
+      "isRetrievable": true
+    },
+    {
+      "name": "author",
+      "type": "string",
+      "isQueryable": true,
+      "isSearchable": true,
+      "isRetrievable": true
+    },
+    {
+      "name": "category",
+      "type": "string",
+      "isQueryable": true,
+      "isRefinable": true,
+      "isRetrievable": true
+    },
+    {
+      "name": "createdDateTime",
+      "type": "dateTime",
+      "isQueryable": true,
+      "isRefinable": true,
+      "isRetrievable": true
+    },
+    {
+      "name": "url",
+      "type": "string",
+      "isRetrievable": true,
+      "labels": [
+        "url"
+      ]
+    },
+    {
+      "name": "priority",
+      "type": "int64",
+      "isQueryable": true,
+      "isRefinable": true,
+      "isRetrievable": true
+    },
+    {
+      "name": "tags",
+      "type": "stringCollection",
+      "isQueryable": true,
+      "isSearchable": true,
+      "isRetrievable": true
+    }
+  ]
+}
+
+### Step 4: Check Schema Status
+# @name getSchema
+# Note: Schema registration is asynchronous. Poll this endpoint until status is "completed"
+GET https://graph.microsoft.com/v1.0/external/connections/{{connectionId}}/schema
+Authorization: Bearer {{accessToken}}
+
+### Step 5: Create External Item
+# @name createItem
+# Note: Wait for schema registration to complete before creating items
+PUT https://graph.microsoft.com/v1.0/external/connections/{{connectionId}}/items/{{itemId}}
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "acl": [
+    {
+      "type": "everyone",
+      "value": "everyone",
+      "accessType": "grant"
+    }
+  ],
+  "properties": {
+    "title": "Sample Product Documentation",
+    "description": "This is a comprehensive guide to our flagship product features and capabilities.",
+    "author": "John Doe",
+    "category": "Documentation",
+    "createdDateTime": "2025-01-15T10:30:00Z",
+    "url": "https://example.com/items/item001",
+    "priority": 1,
+    "tags": [
+      "documentation",
+      "product",
+      "guide"
+    ]
+  },
+  "content": {
+    "type": "text",
+    "value": "This is the main content of the item that will be indexed for search. It contains detailed information about the product features, usage instructions, and best practices."
+  }
+}
+
+### Step 6: Get External Item
+# @name getItem
+GET https://graph.microsoft.com/v1.0/external/connections/{{connectionId}}/items/{{itemId}}
+Authorization: Bearer {{accessToken}}
+
+### Step 7: Update External Item
+# @name updateItem
+PATCH https://graph.microsoft.com/v1.0/external/connections/{{connectionId}}/items/{{itemId}}
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "properties": {
+    "priority": 5,
+    "tags": [
+      "documentation",
+      "product",
+      "guide",
+      "updated"
+    ]
+  }
+}
+
+###
+### NOTES:
+### 1. Replace the variables at the top with your actual Azure AD tenant ID, client ID, and client secret
+### 2. Ensure your app registration has the following permissions:
+###    - ExternalConnection.ReadWrite.OwnedBy (or ExternalConnection.ReadWrite.All)
+###    - ExternalItem.ReadWrite.OwnedBy (or ExternalItem.ReadWrite.All)
+### 3. Schema registration is asynchronous - wait for it to complete before creating items
+### 4. The ACL (Access Control List) determines who can see the items in search results
+### 5. Delete operations are commented out to prevent accidental deletion
+###
